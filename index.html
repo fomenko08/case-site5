@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HomaChat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+        #app {
+            width: 400px;
+            background: white;
+            margin-top: 50px;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ccc;
+        }
+        #menu, #caseMenu {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        button {
+            padding: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background-color: #6c5ce7;
+            color: white;
+        }
+        #chat {
+            height: 400px;
+            background: #e6e6e6;
+            padding: 10px;
+            overflow-y: auto;
+            border-radius: 5px;
+        }
+        #chat p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>HomaChat 🐹</h1>
+
+        <!-- Головне меню -->
+        <div id="menu">
+            <button onclick="showCaseMenu()">🎁 Кейси</button>
+            <button onclick="showBalance()">💰 Баланс</button>
+            <button onclick="sellItems()">💸 Продати предмети</button>
+        </div>
+
+        <!-- Меню кейсів (спочатку приховане) -->
+        <div id="caseMenu" style="display:none;">
+            <button onclick="openCase(25)">🎁 Кейс за 25 монет</button>
+            <button onclick="openCase(50)">🎁 Кейс за 50 монет</button>
+            <button onclick="showMainMenu()">⬅ Назад</button>
+        </div>
+
+        <div id="chat"></div>
+    </div>
+
+    <script>
+        let coins = 100;
+        let inventory = [];
+
+        // Показати головне меню
+        function showMainMenu(){
+            document.getElementById('menu').style.display = 'flex';
+            document.getElementById('caseMenu').style.display = 'none';
+        }
+
+        // Показати меню кейсів
+        function showCaseMenu(){
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('caseMenu').style.display = 'flex';
+        }
+
+        // Показати баланс
+        function showBalance() {
+            addMessage(`💰 У тебе ${coins} монет`);
+        }
+
+        // Відкрити кейс
+        function openCase(price) {
+            if(coins < price){
+                addMessage("❌ Недостатньо монет");
+                return;
+            }
+            coins -= price;
+
+            // Випадання предметів
+            const items25 = ["🟫 Обычный","🟦 Редкий","🟨 Легендарка"];
+            const chance25 = [0.7, 0.25, 0.05];
+            const items50 = ["🟦 Редкий","🟪 Эпик","🟨 Легендарка"];
+            const chance50 = [0.6, 0.3, 0.1];
+
+            let items, chance;
+            if(price === 25){
+                items = items25; chance = chance25;
+            } else {
+                items = items50; chance = chance50;
+            }
+
+            const rand = Math.random();
+            let sum = 0;
+            let item;
+            for(let i=0;i<items.length;i++){
+                sum += chance[i];
+                if(rand <= sum){
+                    item = items[i];
+                    break;
+                }
+            }
+
+            inventory.push(item);
+            addMessage(`🎁 Кейс за ${price} монет відкрито! Випало: ${item}\n💰 Залишок: ${coins}`);
+        }
+
+        // Продати предмети
+        function sellItems(){
+            if(inventory.length === 0){
+                addMessage("🛒 У тебе немає предметів для продажу");
+                return;
+            }
+            let earned = inventory.length * 10; // кожен предмет дає 10 монет
+            coins += earned;
+            addMessage(`💸 Ти продав ${inventory.length} предметів і отримав ${earned} монет`);
+            inventory = [];
+        }
+
+        // Додавання повідомлення у чат
+        function addMessage(text){
+            const chat = document.getElementById("chat");
+            chat.innerHTML += `<p>${text}</p>`;
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        // Стартова настройка: показати головне меню
+        showMainMenu();
+    </script>
+</body>
+</html>
